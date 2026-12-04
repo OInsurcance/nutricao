@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico rápido de saúde corporativa · Ô Health</title>
+<style>
+:root{--g:#85C660;--gt:#3F7A22;--soft:#EAF5E2;--ink:#474747;--muted:#5C5B5A;--bg:#F4F4F4;--line:#E0E5DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+header{background:#fff;border-radius:20px;padding:28px 28px 24px;margin-bottom:16px}
+header img{height:34px;display:block}
+.wordmark{font-weight:800;font-size:22px;color:var(--gt);letter-spacing:-.3px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin:20px 0 6px}
+h1{font-size:clamp(24px,4.5vw,32px);line-height:1.15;margin:0 0 10px;letter-spacing:-.5px}
+h1 em{font-style:normal;color:var(--gt)}
+.lead{margin:0;color:var(--muted);font-size:15px}
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.bar{height:8px;background:#DADFD6;border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--g);transition:width .25s}
+.ptxt{font-size:12px;color:var(--muted);margin-top:6px}
+.crit{background:#fff;border-radius:16px;padding:20px 22px;margin-bottom:12px}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cn{background:var(--g);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:3px 9px}
+.ct{font-weight:700;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-size:16px;font-weight:600;padding:0;margin-bottom:10px;float:left;width:100%}
+.opts{display:flex;gap:8px;flex-wrap:wrap;clear:both}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #CFD6CA;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;background:#fff}
+.opts input:checked+span{background:var(--gt);border-color:var(--gt);color:#fff}
+.opts input:focus-visible+span{outline:3px solid #2F6BD8;outline-offset:2px}
+button{font:inherit}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gt);color:#fff;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px;text-decoration:none}
+.primary:disabled{background:#9AA595;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+#result{display:none}
+.score{background:#fff;border-radius:20px;padding:28px;text-align:center;margin-bottom:12px}
+.big{font-size:64px;font-weight:800;line-height:1;color:var(--gt)}
+.big small{font-size:22px;color:var(--muted);font-weight:600}
+.band{display:inline-block;margin:12px 0 8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.btxt{color:var(--muted);font-size:15px;max-width:560px;margin:0 auto}
+.rows{background:#fff;border-radius:16px;padding:18px 22px;margin-bottom:12px}
+.rows h2,.cta h2,.lead-form h2{font-size:18px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr 120px 44px;gap:12px;align-items:center;font-size:14px;padding:6px 0}
+.rbar{height:8px;background:#E6E9E3;border-radius:99px;overflow:hidden}.rbar span{display:block;height:100%;border-radius:99px}
+.rv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cta{background:#fff;border-radius:16px;padding:24px 22px;margin-bottom:12px;border-top:5px solid var(--gt)}
+.cta p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.cta ul{margin:0 0 16px;padding-left:18px;color:var(--ink);font-size:14.5px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+.f input,.f select{font:inherit;font-weight:400;min-height:44px;border:1.5px solid #CFD6CA;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
+.alt{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px}
+.lead-form{display:none;background:#fff;border-radius:16px;padding:22px}
+.lead-form p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:14px 0 4px}
+.consent input{width:20px;height:20px;margin-top:1px;flex-shrink:0}
+.ok{display:none;background:var(--soft);border-radius:12px;padding:14px;font-weight:600;margin-top:12px}
+.err{color:#B3261E;font-size:13px;margin-top:8px;display:none}
+footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+@media (max-width:560px){.fg{grid-template-columns:1fr}.row{grid-template-columns:1fr 80px 40px}header,.crit{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img id="logo" alt="Ô Health" hidden><span class="wordmark" id="wordmark">Ô Health</span>
+<div class="kicker">DIAGNÓSTICO RÁPIDO · 2 MINUTOS</div>
+<h1>Sua gestão de saúde corporativa <em>está sob controle?</em></h1>
+<p class="lead">8 perguntas, uma para cada critério que mais pesa no custo e na qualidade do plano. O resultado aparece na hora, com os pontos de atenção.</p>
+</header>
+
+<div class="progress" aria-live="polite"><div class="bar"><span id="pbar"></span></div><div class="ptxt" id="ptxt">0 de 8 respondidas</div></div>
+
+<form id="quiz" novalidate></form>
+<button class="primary" id="seeBtn" type="button" disabled>Ver meu resultado</button>
+<div class="hint" id="seeHint">Responda as 8 perguntas para ver o resultado. Pode marcar "Não sei".</div>
+
+<section id="result" aria-live="polite">
+<div class="score">
+<div style="font-size:13px;font-weight:700;letter-spacing:1.4px;color:var(--muted)">SEU SCORE</div>
+<div class="big" id="sc">0<small>/100</small></div>
+<div class="band" id="band"></div>
+<p class="btxt" id="btxt"></p>
+</div>
+<div class="rows"><h2>Resultado por critério</h2><div id="rows"></div></div>
+
+<div class="cta">
+<h2>Quer ler esse resultado com um especialista?</h2>
+<p>Em 30 minutos, um especialista da Ô Health passa com você pelos critérios de menor nota e mostra o que dá para ajustar antes da próxima renovação. Sem custo e sem compromisso.</p>
+<ul id="foco"></ul>
+<label class="f" style="margin-bottom:14px">Em que mês o contrato do plano renova? (opcional)
+<select id="mes"><option value="">Selecione</option><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option><option>Não sei</option></select></label>
+<a class="primary" id="agendar" href="#" target="_blank" rel="noopener">Agendar conversa de 30 minutos</a>
+<button class="alt" id="altBtn" type="button">Prefiro receber a leitura por e-mail</button>
+</div>
+
+<form class="lead-form" id="lead" novalidate>
+<h2>Receba a leitura por e-mail</h2>
+<p>Um especialista da Ô Health envia a leitura do seu resultado, com sugestões para os critérios de menor nota.</p>
+<div class="fg">
+<label class="f">Nome<input name="nome" autocomplete="name" required></label>
+<label class="f">E-mail corporativo<input name="email" type="email" autocomplete="email" required></label>
+<label class="f">Empresa<input name="empresa" autocomplete="organization" required></label>
+<label class="f">Número de vidas
+<select name="vidas"><option value="">Selecione</option><option>Até 29</option><option>30 a 99</option><option>100 a 499</option><option>500 a 1.999</option><option>2.000 ou mais</option></select></label>
+</div>
+<label class="consent"><input type="checkbox" name="consent" required><span>Concordo em receber o contato da Ô Health sobre este diagnóstico. Meus dados serão tratados conforme a LGPD.</span></label>
+<div class="err" id="err">Preencha nome, e-mail corporativo e empresa e marque a concordância.</div>
+<button class="primary" type="submit">Quero a leitura por e-mail</button>
+<div class="ok" id="ok">Pronto! Recebemos seus dados e um especialista da Ô Health vai entrar em contato.</div>
+</form>
+</section>
+<footer>Ô Health · expertise comprovada em gestão de saúde corporativa, com 300 mil vidas atendidas.</footer>
+</div>
+
+<script>
+/* ===== CONFIGURAÇÃO =====
+   Página usada na prospecção do Chattie (LinkedIn). Link sugerido na campanha:
+   https://oinsurcance.github.io/nutricao/diagnostico-rapido-saude.html?utm_source=chattie&utm_medium=linkedin&utm_campaign=health_material
+   AGENDA: Calendly da Simone (30 min). Os UTMs, o score e o mês de renovação vão no link do Calendly.
+   ENDPOINT: o mesmo webhook do Make dos formulários de nutrição (só é chamado se a pessoa pedir a leitura por e-mail). */
+const AGENDA = "https://calendly.com/smacedo-oinsurance/30min";
+const ENDPOINT = "https://hook.us2.make.com/mg1xcn1bfz2pyoybotvgu053i7jslwws";
+const FORMULARIO = "Diagnóstico rápido Ô Health (Chattie)";
+
+/* Logo: reaproveita a imagem do diagnóstico original, para não duplicar o arquivo. */
+fetch('diagnostico-saude-corporativa.html').then(r=>r.text()).then(t=>{const m=t.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
+ if(m){const l=document.getElementById('logo');l.src=m[0];l.hidden=false;document.getElementById('wordmark').hidden=true}}).catch(()=>{});
+
+function _txt(o,p){p=p||'';return Object.entries(o).flatMap(function(e){var k=e[0],v=e[1];
+ if(/^(utm_.*|lead_id|enviado_em|formulario|resumo_texto)$/.test(k))return[];
+ if(v===null||v===undefined||v===''||v===false)return[];
+ if(Array.isArray(v)){return v.length?[p+k+': '+v.join(', ')]:[]}
+ if(typeof v==='object')return _txt(v,p+k+'.');
+ return[p+k+': '+v]})}
+function _enriquecer(pl){pl.formulario=FORMULARIO;pl.resumo_texto=_txt(pl).join('\n');return pl}
+
+const CRITERIA=[
+ ["Rede credenciada","A rede credenciada atende bem os colaboradores nas cidades onde a empresa está?"],
+ ["Relatórios de sinistralidade","Vocês recebem relatórios de sinistralidade claros, que mostram o que está puxando o custo?"],
+ ["Dados atualizados","O RH acompanha os números do plano em um painel atualizado, sem depender de planilha?"],
+ ["Datas de renovação","A negociação da renovação começa com antecedência, com tempo para avaliar alternativas?"],
+ ["Convenção coletiva (CCT)","As exigências de saúde da convenção coletiva são acompanhadas e estão cumpridas?"],
+ ["Número de fornecedores","A gestão dos benefícios de saúde é centralizada, com uma visão única dos fornecedores?"],
+ ["Nível de atendimento","O fornecedor dá suporte consultivo ao RH e cumpre os prazos de resposta?"],
+ ["Critérios de homologação","Os fornecedores são avaliados com critérios e indicadores claros?"]
+];
+const OPTS=[["Sim",100],["Em parte",50],["Não",0],["Não sei",0]];
+const TOTAL=CRITERIA.length;
+const quiz=document.getElementById('quiz');
+CRITERIA.forEach(([t,q],ci)=>{
+ const d=document.createElement('div');d.className='crit';
+ const h=document.createElement('div');h.className='ch';
+ const n=document.createElement('span');n.className='cn';n.textContent=String(ci+1).padStart(2,'0');
+ const tt=document.createElement('span');tt.className='ct';tt.textContent=t;h.append(n,tt);d.append(h);
+ const fs=document.createElement('fieldset');const lg=document.createElement('legend');lg.textContent=q;fs.append(lg);
+ const o=document.createElement('div');o.className='opts';
+ OPTS.forEach(([lab,v])=>{const l=document.createElement('label');const i=document.createElement('input');i.type='radio';i.name='c'+ci;i.value=v;i.dataset.label=lab;
+  const s=document.createElement('span');s.textContent=lab;l.append(i,s);o.append(l)});
+ fs.append(o);d.append(fs);quiz.append(d)});
+function answered(){return quiz.querySelectorAll('input:checked').length}
+quiz.addEventListener('change',()=>{const a=answered();document.getElementById('pbar').style.width=(a/TOTAL*100)+'%';
+ document.getElementById('ptxt').textContent=`${a} de ${TOTAL} respondidas`;
+ document.getElementById('seeBtn').disabled=a<TOTAL;document.getElementById('seeHint').style.display=a<TOTAL?'block':'none'});
+
+const params=Object.fromEntries(new URLSearchParams(location.search));
+let RESULT=null;
+function agendaURL(){const u=new URL(AGENDA);
+ if(params.nome)u.searchParams.set('name',params.nome);if(params.email)u.searchParams.set('email',params.email);
+ u.searchParams.set('utm_source',params.utm_source||'chattie');u.searchParams.set('utm_medium',params.utm_medium||'linkedin');
+ u.searchParams.set('utm_campaign',params.utm_campaign||'health_material');
+ if(RESULT)u.searchParams.set('utm_content','diagnostico-score-'+RESULT.score);
+ const mes=document.getElementById('mes').value;if(mes)u.searchParams.set('utm_term','renovacao-'+mes.toLowerCase().replace(/\s+/g,'-'));
+ return u.toString()}
+function refreshAgenda(){document.getElementById('agendar').href=agendaURL()}
+document.getElementById('mes').addEventListener('change',refreshAgenda);
+
+document.getElementById('seeBtn').addEventListener('click',()=>{
+ const per=CRITERIA.map(([t],ci)=>[t,+quiz.querySelector(`input[name=c${ci}]:checked`).value]);
+ const score=Math.round(per.reduce((a,[,v])=>a+v,0)/per.length);
+ let band,color,txt;
+ if(score>=80){band='Sob controle';color='#3F7A22';txt='Sua gestão tem visibilidade e planejamento. O próximo passo é usar os dados para antecipar a renovação e negociar com mais força.'}
+ else if(score>=50){band='No caminho';color='#8A6D00';txt='Há uma boa base, mas alguns critérios deixam a empresa exposta na renovação. Os de menor nota, abaixo, são os primeiros a olhar.'}
+ else{band='Ponto de atenção';color='#B3261E';txt='Faltam visibilidade e controle em critérios importantes. Isso costuma aparecer como reajuste difícil de contestar e decisões tomadas sem tempo.'}
+ document.getElementById('sc').firstChild.nodeValue=score;
+ const be=document.getElementById('band');be.textContent=band;be.style.background=color;be.style.color='#fff';
+ document.getElementById('btxt').textContent=txt;
+ const rows=document.getElementById('rows');rows.textContent='';
+ const sorted=[...per].sort((a,b)=>a[1]-b[1]);
+ sorted.forEach(([t,v])=>{const r=document.createElement('div');r.className='row';
+  const a=document.createElement('span');a.textContent=t;const bb=document.createElement('div');bb.className='rbar';const sp=document.createElement('span');sp.style.width=Math.max(v,4)+'%';sp.style.background=v>=80?'#3F7A22':v>=50?'#C9A227':'#B3261E';bb.append(sp);
+  const c=document.createElement('span');c.className='rv';c.textContent=v;r.append(a,bb,c);rows.append(r)});
+ const foco=document.getElementById('foco');foco.textContent='';
+ const fracos=sorted.filter(([,v])=>v<100).slice(0,3);
+ (fracos.length?fracos:sorted.slice(0,2)).forEach(([t])=>{const li=document.createElement('li');li.textContent=t;foco.append(li)});
+ if(fracos.length){const p=document.createElement('p');}
+ RESULT={score,faixa:band,criterios:Object.fromEntries(per)};
+ refreshAgenda();
+ quiz.style.display='none';document.getElementById('seeBtn').style.display='none';document.getElementById('seeHint').style.display='none';
+ document.querySelector('.progress').style.display='none';
+ const res=document.getElementById('result');res.style.display='block';res.scrollIntoView({behavior:'smooth'})});
+
+document.getElementById('altBtn').addEventListener('click',()=>{const f=document.getElementById('lead');f.style.display='block';f.scrollIntoView({behavior:'smooth'})});
+const lead=document.getElementById('lead');
+if(params.email)lead.email.value=params.email;if(params.nome)lead.nome.value=params.nome;
+lead.addEventListener('submit',async e=>{e.preventDefault();
+ const ok=lead.nome.value.trim()&&lead.empresa.value.trim()&&lead.email.checkValidity()&&lead.email.value&&lead.consent.checked;
+ document.getElementById('err').style.display=ok?'none':'block';if(!ok)return;
+ const payload={nome:lead.nome.value.trim(),email:lead.email.value.trim(),empresa:lead.empresa.value.trim(),vidas:lead.vidas.value,mes_renovacao:document.getElementById('mes').value,...RESULT,
+  utm_source:params.utm_source||'chattie',utm_medium:params.utm_medium||'linkedin',utm_campaign:params.utm_campaign||'health_material',utm_content:params.utm_content||'',lead_id:params.lead_id||'',enviado_em:new Date().toISOString()};
+ try{if(ENDPOINT){await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_enriquecer(payload))})}else{console.log('Lead:',payload)}}catch(err){console.error(err)}
+ lead.querySelector('button').style.display='none';document.getElementById('ok').style.display='block'});
+</script>
+</body>
+</html>
