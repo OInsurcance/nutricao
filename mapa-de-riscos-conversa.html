@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de riscos · Ô Risk</title>
+<style>
+:root{--y:#E6C127;--ys:#FBF3D5;--ink:#474747;--muted:#5C5B5A;--bg:#F4F4F4;--line:#E3E3E3;--red:#B3261E;--ok:#2E7D32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 56px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;min-height:34px}
+.top img{height:30px}
+.wordmark{font-weight:800;font-size:20px;color:var(--ink);letter-spacing:-.3px}
+.prog{flex:1;max-width:260px}
+.bar{height:6px;background:#DCDCDC;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+.pt{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+.card{background:#fff;border-radius:22px;padding:30px 28px;box-shadow:0 1px 2px rgba(0,0,0,.04);animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.bar span{transition:none}}
+.kicker{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin-bottom:8px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.12;letter-spacing:-.6px;margin:0 0 12px}
+h1 mark,h2 mark{background:linear-gradient(transparent 60%,var(--y) 60%);color:inherit}
+h2{font-size:clamp(20px,4vw,26px);line-height:1.2;margin:0 0 6px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;font-weight:600;font-size:15px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt span::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid #BDBDBD;flex-shrink:0}
+.opt.multi span::before{border-radius:5px}
+.opt input:checked+span{border-color:var(--ink);background:var(--ys)}
+.opt input:checked+span::before{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+.opt input:focus-visible+span{outline:3px solid #2F6BD8;outline-offset:2px}
+.opt input:disabled+span{opacity:.45;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:14px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.btn:disabled{background:#B5B5B5;cursor:not-allowed}
+.btn.y{background:var(--y);color:var(--ink)}
+.btn.full{width:100%}
+.back{background:none;border:0;color:var(--muted);font-weight:600;min-height:44px;padding:0 6px}
+.prot{display:flex;flex-direction:column;gap:12px}
+.pr{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.pr .pn{font-weight:700;margin-bottom:10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input:focus-visible+span{outline:3px solid #2F6BD8;outline-offset:2px}
+.map{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.mr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border-radius:14px;padding:14px 16px;background:var(--bg)}
+.mr .mt{font-weight:700}.mr .ms{font-size:13px;color:var(--muted);grid-column:1}
+.badge{grid-row:1/3;grid-column:2;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.b-ok{background:#E3F1E4;color:var(--ok)}.b-part{background:var(--ys);color:#7A5C00}.b-no{background:#FBE4E2;color:var(--red)}
+.alerts{display:flex;flex-direction:column;gap:8px;margin:6px 0 20px}
+.al{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--ys);font-size:14px}
+.al b{display:block}
+.al i{width:10px;height:10px;border-radius:50%;background:var(--y);flex-shrink:0;margin-top:6px;border:2px solid var(--ink)}
+.cta{border:2px solid var(--ink);border-radius:18px;padding:22px 20px;margin:8px 0 6px}
+.cta p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.alt{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+.f input{font:inherit;font-weight:400;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 14px}
+.f input:focus{outline:none;border-color:var(--ink)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:14px 0 4px}
+.consent input{width:20px;height:20px;margin-top:1px;flex-shrink:0}
+.err{color:var(--red);font-size:13px;margin-top:8px;display:none}
+.done{text-align:center;padding:10px 0}
+.done .ck{width:64px;height:64px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:auto;padding-top:24px}
+.list{margin:0 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.list li{display:flex;gap:10px;align-items:center;font-size:15px}
+.list li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--y);border:2px solid var(--ink);flex-shrink:0}
+@media (max-width:560px){.card{padding:22px 18px}.fg{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><img id="logo" alt="Ô Risk" hidden><span class="wordmark" id="wordmark">Ô Risk</span><div class="prog" id="prog" hidden><div class="bar"><span id="pbar"></span></div><div class="pt" id="ptxt"></div></div></div>
+<main id="app" aria-live="polite"></main>
+<div class="foot">Ô Risk · gestão de riscos como decisão estratégica.</div>
+</div>
+<script>
+/* ===== CONFIGURAÇÃO =====
+   Página usada na prospecção do Chattie (LinkedIn). Link sugerido na campanha:
+   https://oinsurcance.github.io/nutricao/mapa-de-riscos-conversa.html?utm_source=chattie&utm_medium=linkedin&utm_campaign=risk_material
+   AGENDA: Calendly da Simone (30 min). Os UTMs e um resumo do mapa vão no link do Calendly.
+   ENDPOINT: o mesmo webhook do Make dos formulários de nutrição (só é chamado se a pessoa enviar o mapa por e-mail). */
+const AGENDA = "https://calendly.com/smacedo-oinsurance/30min";
+const ENDPOINT = "https://hook.us2.make.com/mg1xcn1bfz2pyoybotvgu053i7jslwws";
+const FORMULARIO = "Mapa de riscos Ô Risk (Chattie)";
+
+/* Logo: reaproveita a imagem do mapa original, para não duplicar o arquivo. */
+fetch('mapa-de-riscos.html').then(r=>r.text()).then(t=>{const m=t.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);
+ if(m){const l=document.getElementById('logo');l.src=m[0];l.hidden=false;document.getElementById('wordmark').hidden=true}}).catch(()=>{});
+
+function _txt(o,p){p=p||'';return Object.entries(o).flatMap(function(e){var k=e[0],v=e[1];
+ if(/^(utm_.*|lead_id|enviado_em|formulario|resumo_texto)$/.test(k))return[];
+ if(v===null||v===undefined||v===''||v===false)return[];
+ if(Array.isArray(v)){if(v.every(function(x){return typeof x!=='object'}))return v.length?[p+k+': '+v.join(', ')]:[];return v.flatMap(function(x,i){return _txt(x,p+k+'['+(i+1)+'].')})}
+ if(typeof v==='object')return _txt(v,p+k+'.');
+ return[p+k+': '+v]})}
+function _enriquecer(pl){pl.formulario=FORMULARIO;pl.resumo_texto=_txt(pl).join('\n');return pl}
+
+const SEGUROS=["Patrimonial","Responsabilidade civil","D&O (administradores)","E&O (responsabilidade profissional)","Riscos cibernéticos","Riscos de engenharia","Transportes","Agro","RD Equipamentos","Seguro garantia","Frota"];
+const RISCOS=[
+ {id:"parada",t:"A operação parar por incêndio, alagamento ou dano",s:"Patrimonial"},
+ {id:"cyber",t:"Ataque cibernético ou vazamento de dados",s:"Riscos cibernéticos"},
+ {id:"dir",t:"Processo contra diretores ou conselheiros",s:"D&O"},
+ {id:"eo",t:"Erro em um serviço prestado a cliente",s:"E&O (responsabilidade profissional)"},
+ {id:"terceiros",t:"Causar dano a clientes ou terceiros",s:"Responsabilidade civil"},
+ {id:"contrato",t:"Perder contrato ou licitação por falta de garantia",s:"Seguro garantia"},
+ {id:"judicial",t:"Ter caixa travado em depósito judicial ou execução fiscal",s:"Seguro garantia judicial"},
+ {id:"obra",t:"Imprevisto em obra, montagem ou instalação",s:"Riscos de engenharia"},
+ {id:"carga",t:"Perder mercadoria durante o transporte",s:"Transportes"},
+ {id:"equip",t:"Dano a máquinas e equipamentos em uso fora da empresa",s:"RD Equipamentos"},
+ {id:"agro",t:"Perda na safra ou na operação agro",s:"Agro"},
+ {id:"veiculos",t:"Perder veículos da frota",s:"Frota"}
+];
+const S={seguros:[],venc:"",exige:"",exigeTipo:[],controle:"",incidente:"",riscos:[],prot:{},orc:""};
+const steps=[
+ {k:"intro"},
+ {k:"seguros",q:"Quais seguros a empresa tem <mark>hoje</mark>?",sub:"Marque todos que souber. Se não souber, siga em frente.",multi:true,opts:[...SEGUROS,"Não sei"]},
+ {k:"venc",q:"Quando vence a próxima apólice?",sub:"Uma estimativa já ajuda.",opts:["Nos próximos 3 meses","Entre 3 e 6 meses","Daqui a mais de 6 meses","Não sei"],skip:()=>S.seguros.length===0||S.seguros.includes("Não sei")&&S.seguros.length===1},
+ {k:"exige",q:"Algum contrato, edital ou financiamento <mark>exige</mark> seguro ou garantia?",opts:["Sim","Não","Não sei"]},
+ {k:"exigeTipo",q:"Em que tipo de situação?",sub:"Marque todas que se aplicam.",multi:true,opts:["Licitações e contratos públicos","Contratos com clientes privados","Financiamentos e concessões","Processos judiciais ou fiscais","Não sei"],skip:()=>S.exige!=="Sim"},
+ {k:"controle",q:"Como as apólices são controladas hoje?",sub:"Seja sincero: quase ninguém tem isso redondo.",opts:["Planilha","E-mails e pastas","O corretor cuida","Um sistema próprio","Não sei"]},
+ {k:"incidente",q:"Houve algum incidente ou perda nos últimos anos?",sub:"Mesmo pequeno: um alagamento, um vazamento, um processo.",opts:["Sim","Não","Prefiro conversar sobre isso"]},
+ {k:"riscos",q:"Quais riscos a diretoria <mark>não aceita</mark> que aconteçam?",sub:"Escolha até 3, os que mais preocupam.",multi:true,max:3,opts:RISCOS.map(r=>r.t)},
+ {k:"prot",q:"E hoje, a empresa está protegida contra eles?",skip:()=>S.riscos.length===0},
+ {k:"orc",q:"Já existe orçamento para proteção no próximo exercício?",opts:["Sim","Em definição","Ainda não"]},
+ {k:"result"},{k:"done"}
+];
+let i=0;
+const params=Object.fromEntries(new URLSearchParams(location.search));
+const app=document.getElementById('app');
+const el=(t,a={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}c.flat().forEach(x=>e.append(x));return e};
+const qsteps=steps.filter(s=>s.q);
+function progress(){const p=document.getElementById('prog');const s=steps[i];if(!s.q){p.hidden=true;return}p.hidden=false;
+ const vis=qsteps.filter(x=>!(x.skip&&x.skip()&&x.k!=='prot'));const n=vis.indexOf(s)+1;document.getElementById('pbar').style.width=(n/vis.length*100)+'%';document.getElementById('ptxt').textContent=`Pergunta ${n} de ${vis.length}`}
+function go(d){do{i+=d}while(steps[i]&&steps[i].skip&&steps[i].skip());render();window.scrollTo({top:0,behavior:'smooth'})}
+function nav(canNext,label='Continuar'){const b=el('button',{class:'btn',type:'button',onclick:()=>go(1)},label);b.disabled=!canNext;
+ const back=el('button',{class:'back',type:'button',onclick:()=>go(-1)},'← Voltar');return [el('div',{class:'nav'},i>1?back:el('span'),b),b]}
+function slug(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function agendaURL(desc){const u=new URL(AGENDA);
+ if(params.nome)u.searchParams.set('name',params.nome);if(params.email)u.searchParams.set('email',params.email);
+ u.searchParams.set('utm_source',params.utm_source||'chattie');u.searchParams.set('utm_medium',params.utm_medium||'linkedin');
+ u.searchParams.set('utm_campaign',params.utm_campaign||'risk_material');
+ u.searchParams.set('utm_content','mapa-'+desc+'-descobertos');
+ if(S.venc)u.searchParams.set('utm_term','vencimento-'+slug(S.venc));
+ return u.toString()}
+function render(){progress();app.textContent='';const s=steps[i];const card=el('div',{class:'card'});
+ if(s.k==='intro'){card.append(el('div',{class:'kicker'},'MAPA DE RISCOS · 2 MINUTOS'),el('h1',{html:'Os riscos da sua empresa, <mark>em um mapa só.</mark>'}),
+   el('p',{class:'sub'},'Até 9 perguntas rápidas, quase todas de um clique. No fim, você vê o que está protegido, o que está descoberto e por onde começar.'),
+   el('ul',{class:'list'},el('li',{},'Sem jargão de seguro'),el('li',{},'Pode responder "não sei" em qualquer pergunta'),el('li',{},'O resultado aparece na hora')),
+   el('button',{class:'btn y',type:'button',onclick:()=>go(1)},'Começar'));app.append(card);return}
+ if(s.k==='result'){app.append(result());return}
+ if(s.k==='done'){card.append(el('div',{class:'done'},el('div',{class:'ck',html:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#474747" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'}),
+   el('h2',{},'Pronto! Seu mapa foi enviado.'),el('p',{class:'sub'},'Um especialista da Ô Risk vai usar as suas respostas para preparar a conversa.'),
+   el('a',{class:'btn y',href:agendaURL('enviado'),target:'_blank',rel:'noopener'},'Já quero agendar a conversa (30 min)')));app.append(card);return}
+ card.append(el('h2',{html:s.q}));if(s.sub)card.append(el('p',{class:'sub'},s.sub));
+ if(s.k==='prot'){const box=el('div',{class:'prot'});let [nv,btn]=nav(false);
+   const check=()=>btn.disabled=!S.riscos.every(r=>S.prot[r]);
+   S.riscos.forEach((r,ri)=>{const seg=el('div',{class:'seg',role:'radiogroup','aria-label':r});
+     ['Sim','Em parte','Não','Não sei'].forEach(o=>{const inp=el('input',{type:'radio',name:'p'+ri,value:o});if(S.prot[r]===o)inp.checked=true;
+       inp.addEventListener('change',()=>{S.prot[r]=o;check()});seg.append(el('label',{},inp,el('span',{},o)))});
+     box.append(el('div',{class:'pr'},el('div',{class:'pn'},r),seg))});
+   card.append(box,nv);check();app.append(card);return}
+ const wrap=el('div',{class:'opts',role:s.multi?'group':'radiogroup'});let [nv,btn]=nav(false);
+ const update=()=>{if(s.multi){btn.disabled=false;if(s.max){wrap.querySelectorAll('input').forEach(x=>{x.disabled=!x.checked&&S[s.k].length>=s.max})}}else btn.disabled=!S[s.k]};
+ s.opts.forEach(o=>{const inp=el('input',{type:s.multi?'checkbox':'radio',name:s.k,value:o});
+   if(s.multi?S[s.k].includes(o):S[s.k]===o)inp.checked=true;
+   inp.addEventListener('change',()=>{if(s.multi){
+       if(o==='Não sei'&&inp.checked){S[s.k]=['Não sei'];wrap.querySelectorAll('input').forEach(x=>x.checked=x.value==='Não sei')}
+       else{S[s.k]=[...wrap.querySelectorAll('input:checked')].map(x=>x.value).filter(v=>!(v==='Não sei'&&o!=='Não sei'));wrap.querySelectorAll('input[value="Não sei"]').forEach(x=>{if(o!=='Não sei')x.checked=false})}
+       if(s.k==='riscos'){Object.keys(S.prot).forEach(k=>{if(!S.riscos.includes(k))delete S.prot[k]})}
+     }else{S[s.k]=o;setTimeout(()=>go(1),220)}update()});
+   wrap.append(el('label',{class:'opt'+(s.multi?' multi':'')},inp,el('span',{},o)))});
+ card.append(wrap);if(s.multi)card.append(el('div',{class:'hint'},s.max?'Selecione até 3 e toque em Continuar.':'Selecione e toque em Continuar.'));
+ card.append(nv);update();app.append(card)}
+function result(){const card=el('div',{class:'card'});
+ card.append(el('div',{class:'kicker'},'SEU MAPA DE RISCOS'),el('h2',{html:'Aqui está o <mark>retrato de hoje.</mark>'}));
+ const map=el('div',{class:'map'});
+ if(S.riscos.length){S.riscos.forEach(r=>{const R=RISCOS.find(x=>x.t===r);const p=S.prot[r];
+   const [cls,txt]=p==='Sim'?['b-ok','Protegido']:p==='Em parte'?['b-part','Em parte']:p==='Não'?['b-no','Descoberto']:['b-part','A confirmar'];
+   map.append(el('div',{class:'mr'},el('div',{class:'mt'},r),el('div',{class:'ms'},'Proteção ligada: '+R.s),el('span',{class:'badge '+cls},txt)))})}
+ else map.append(el('div',{class:'mr'},el('div',{class:'mt'},'Nenhum risco prioritário escolhido'),el('div',{class:'ms'},'Na conversa, ajudamos a identificar os principais.')));
+ card.append(map);
+ const al=[];
+ if(S.venc==='Nos próximos 3 meses')al.push(['Renovação chegando','Com vencimento em até 3 meses, vale começar a revisão das coberturas agora.']);
+ if(S.exige==='Sim'&&!S.seguros.includes('Seguro garantia'))al.push(['Exigência sem garantia mapeada','Há contratos que exigem seguro ou garantia, e o seguro garantia não apareceu entre as apólices.']);
+ if(['Planilha','E-mails e pastas','Não sei'].includes(S.controle))al.push(['Controle frágil das apólices','Planilhas e e-mails costumam fazer prazos escaparem. O Hub Ô Risk centraliza apólices, alertas e documentos.']);
+ if(S.exigeTipo.includes('Processos judiciais ou fiscais'))al.push(['Garantia judicial','O seguro garantia pode substituir depósitos judiciais e garantir execuções fiscais, sem travar o caixa da empresa.']);
+ const desc=S.riscos.filter(r=>['Não','Não sei'].includes(S.prot[r])).length;
+ if(desc)al.push([`${desc} risco${desc>1?'s':''} sem proteção confirmada`,'São os primeiros pontos da conversa.']);
+ if(al.length){const box=el('div',{class:'alerts'});al.forEach(([b,t])=>box.append(el('div',{class:'al'},el('i'),el('div',{},el('b',{},b),t))));card.append(el('h2',{style:'font-size:18px;margin-top:6px'},'Pontos de atenção'),box)}
+ const cta=el('div',{class:'cta'},
+  el('h2',{style:'font-size:20px'},'Quer revisar esse mapa com um especialista?'),
+  el('p',{},'Em 30 minutos, um especialista da Ô Risk passa com você pelos pontos de atenção e mostra o que dá para resolver primeiro. Sem custo e sem compromisso.'),
+  el('a',{class:'btn y full',href:agendaURL(desc),target:'_blank',rel:'noopener'},'Agendar conversa de 30 minutos'));
+ const f=el('form',{novalidate:'',style:'display:none;margin-top:18px'});
+ const altBtn=el('button',{class:'alt',type:'button',onclick:()=>{f.style.display='block';altBtn.style.display='none';f.scrollIntoView({behavior:'smooth'})}},'Prefiro enviar o mapa por e-mail');
+ cta.append(altBtn);card.append(cta);
+ f.append(el('h2',{style:'font-size:18px'},'Envie o mapa por e-mail'),el('p',{class:'sub',style:'font-size:14px;margin-bottom:14px'},'Um especialista da Ô Risk recebe as respostas e entra em contato preparado.'),
+  el('div',{class:'fg'},el('label',{class:'f'},'Nome',el('input',{name:'nome',autocomplete:'name'})),el('label',{class:'f'},'E-mail corporativo',el('input',{name:'email',type:'email',autocomplete:'email'})),
+   el('label',{class:'f'},'Empresa',el('input',{name:'empresa',autocomplete:'organization'})),el('label',{class:'f'},'Cargo',el('input',{name:'cargo',autocomplete:'organization-title'}))),
+  el('label',{class:'consent'},el('input',{type:'checkbox',name:'consent'}),el('span',{},'Concordo em receber o contato da Ô Risk sobre este mapa. Meus dados serão tratados conforme a LGPD.')),
+  el('div',{class:'err',id:'err'},'Preencha nome, e-mail corporativo e empresa e marque a concordância.'),
+  el('div',{class:'nav'},el('button',{class:'back',type:'button',onclick:()=>go(-1)},'← Revisar respostas'),el('button',{class:'btn',type:'submit'},'Enviar meu mapa')));
+ if(params.email)f.email.value=params.email;if(params.nome)f.nome.value=params.nome;
+ f.addEventListener('submit',async e=>{e.preventDefault();const ok=f.nome.value.trim()&&f.empresa.value.trim()&&f.email.value&&f.email.checkValidity()&&f.consent.checked;
+  f.querySelector('#err').style.display=ok?'none':'block';if(!ok)return;
+  const payload={nome:f.nome.value.trim(),email:f.email.value.trim(),empresa:f.empresa.value.trim(),cargo:f.cargo.value.trim(),respostas:S,
+   utm_source:params.utm_source||'chattie',utm_medium:params.utm_medium||'linkedin',utm_campaign:params.utm_campaign||'risk_material',utm_content:params.utm_content||'',lead_id:params.lead_id||'',enviado_em:new Date().toISOString()};
+  try{if(ENDPOINT)await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_enriquecer(payload))});else console.log('Lead:',payload)}catch(err){console.error(err)}
+  go(1)});
+ card.append(f);return card}
+render();
+</script>
+</body>
+</html>
