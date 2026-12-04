@@ -49,6 +49,7 @@ button{font:inherit}
 .rv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .cta{background:#fff;border-radius:16px;padding:24px 22px;margin-bottom:12px;border-top:5px solid var(--gt)}
 .cta p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.cta .flbl{margin:0 0 6px;font-weight:600;color:var(--ink);font-size:14.5px}
 .cta ul{margin:0 0 16px;padding-left:18px;color:var(--ink);font-size:14.5px}
 .f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
 .f input,.f select{font:inherit;font-weight:400;min-height:44px;border:1.5px solid #CFD6CA;border-radius:10px;padding:0 12px;background:#fff;color:var(--ink)}
@@ -91,6 +92,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
 <div class="cta">
 <h2>Quer ler esse resultado com um especialista?</h2>
 <p>Em 30 minutos, um especialista da Ô Health passa com você pelos critérios de menor nota e mostra o que dá para ajustar antes da próxima renovação. Sem custo e sem compromisso.</p>
+<p class="flbl">Na conversa, começamos por:</p>
 <ul id="foco"></ul>
 <label class="f" style="margin-bottom:14px">Em que mês o contrato do plano renova? (opcional)
 <select id="mes"><option value="">Selecione</option><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option><option>Não sei</option></select></label>
@@ -138,6 +140,7 @@ function _txt(o,p){p=p||'';return Object.entries(o).flatMap(function(e){var k=e[
  if(typeof v==='object')return _txt(v,p+k+'.');
  return[p+k+': '+v]})}
 function _enriquecer(pl){pl.formulario=FORMULARIO;pl.resumo_texto=_txt(pl).join('\n');return pl}
+function slug(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 
 const CRITERIA=[
  ["Rede credenciada","A rede credenciada atende bem os colaboradores nas cidades onde a empresa está?"],
@@ -174,7 +177,7 @@ function agendaURL(){const u=new URL(AGENDA);
  u.searchParams.set('utm_source',params.utm_source||'chattie');u.searchParams.set('utm_medium',params.utm_medium||'linkedin');
  u.searchParams.set('utm_campaign',params.utm_campaign||'health_material');
  if(RESULT)u.searchParams.set('utm_content','diagnostico-score-'+RESULT.score);
- const mes=document.getElementById('mes').value;if(mes)u.searchParams.set('utm_term','renovacao-'+mes.toLowerCase().replace(/\s+/g,'-'));
+ const mes=document.getElementById('mes').value;if(mes)u.searchParams.set('utm_term','renovacao-'+slug(mes));
  return u.toString()}
 function refreshAgenda(){document.getElementById('agendar').href=agendaURL()}
 document.getElementById('mes').addEventListener('change',refreshAgenda);
@@ -197,7 +200,6 @@ document.getElementById('seeBtn').addEventListener('click',()=>{
  const foco=document.getElementById('foco');foco.textContent='';
  const fracos=sorted.filter(([,v])=>v<100).slice(0,3);
  (fracos.length?fracos:sorted.slice(0,2)).forEach(([t])=>{const li=document.createElement('li');li.textContent=t;foco.append(li)});
- if(fracos.length){const p=document.createElement('p');}
  RESULT={score,faixa:band,criterios:Object.fromEntries(per)};
  refreshAgenda();
  quiz.style.display='none';document.getElementById('seeBtn').style.display='none';document.getElementById('seeHint').style.display='none';
